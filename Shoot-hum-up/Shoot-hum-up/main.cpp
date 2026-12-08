@@ -1,9 +1,12 @@
-+-+#include <SDL3/SDL_main.h>
+#include <SDL3/SDL_main.h>
 #include <algorithm>
 #include "SDL3_image/SDL_image.h"
 #include <string>
 #include <cmath>
 #include <iostream>
+
+
+
 
 SDL_Texture * chargerImage(SDL_Renderer * rendu, const char* filename) {
     const char* base = SDL_GetBasePath();
