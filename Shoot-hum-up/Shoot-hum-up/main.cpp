@@ -8,7 +8,7 @@
 
 
 
-SDL_Texture * chargerImage(SDL_Renderer * rendu, const char* filename) {
+SDL_Texture * chargerImage(SDL_Renderer* rendu, const char* filename) {
     const char* base = SDL_GetBasePath();
     if (!base) {
         SDL_Log("Dossier du jeu : %s", SDL_GetError());
@@ -82,11 +82,12 @@ int main(int, char**) {
         if (!enCours) break;
 
         const Uint64 maintenant = SDL_GetTicksNS();
-        const float delta = (maintenant - precedent) / 1e9f;
+        const float delta = (maintenant - precedent) / 1e9f;   /*a Conserver c important*/
         precedent = maintenant;
         const bool* touches = SDL_GetKeyboardState(nullptr);
         float dx = touches[SDL_SCANCODE_LEFT] - touches[SDL_SCANCODE_RIGHT];
-        const float longueur = std::sqrt(dx * dx);
+		float dy = touches[SDL_SCANCODE_UP] - touches[SDL_SCANCODE_DOWN];
+        const float longueur = std::sqrt(dx * dx + dy * dy);
         if (longueur > 0.0f) {
             ciel.x += dx / longueur * vitesse * delta * 0.1f;
             montagnes.x += dx / longueur * vitesse * delta * 0.3f;
