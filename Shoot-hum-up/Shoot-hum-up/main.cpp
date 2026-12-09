@@ -1,8 +1,11 @@
 #include <SDL3/SDL_main.h>
+#include "player.hpp"
+#include "enemy.h"
 #include <algorithm>
 #include "SDL3_image/SDL_image.h"
 #include <string>
 #include <cmath>
+#include <vector>
 #include <iostream>
 
 
@@ -20,6 +23,17 @@ SDL_Texture * chargerImage(SDL_Renderer* rendu, const char* filename) {
     return image;
 };
 
+void paralaxe(SDL_Renderer* rendu, SDL_FRect& back1, SDL_FRect& back2, float vitesse, float delta) {
+	back1.x -= vitesse * delta;
+	back2.x -= vitesse * delta;
+	if (back1.x + back1.w <= 0) {
+		back1.x = back2.x + back2.w;
+	}
+	if (back2.x + back2.w <= 0) {
+		back2.x = back1.x + back1.w;
+	}
+}
+
 
 int main(int, char**) {
 
@@ -33,7 +47,7 @@ int main(int, char**) {
     if (!fenetre) {
         SDL_Log("Erreur fenêtre : %s", SDL_GetError());
         SDL_Quit();
-        return 1;
+        return 2;
     }
 
     SDL_Renderer* rendu = SDL_CreateRenderer(fenetre, nullptr);
@@ -41,36 +55,23 @@ int main(int, char**) {
     if (!rendu) {
         SDL_DestroyWindow(fenetre);
         SDL_Quit();
-        return 1;
+        return 3;
     }
+	player joueur;
+    std::vector<ennemy> annemis = {
+            {{750, 200, 30, 30},750,200 },
+            {{750, 100, 30, 30},750,100  },
+            {{750, 300, 30, 30},750,300  },
+            {{750, 0, 30, 30},750,0  },
+            {{750, 450, 30, 30},750,450  }
+    };
+	SDL_FRect back1 = { 0, 0, 800, 500 };
+	SDL_FRect back2 = { 800, 0, 800, 500 };
 
-    // Chargement des images
     SDL_Texture* imageCiel = chargerImage(rendu, "ciel.png");
-    SDL_Texture* imageMontagnes = chargerImage(rendu, "montagnes.png");
-    SDL_Texture* imageForet = chargerImage(rendu, "foret.png");
-    SDL_Texture* imagePremierPlan = chargerImage(rendu, "premier-plan.png");
 
 
-
-    SDL_FRect ciel = { 0, 0, 800, 450 };
-    SDL_FRect montagnes = { 0, 0, 800, 450 };
-    SDL_FRect foret = { 0, 0, 800, 450 };
-    SDL_FRect premierPlan = { 0, 0, 800, 450 };
-
-    SDL_FRect boucleCiel = { 800, 0, 1500, 450 };
-    SDL_FRect boucleMontagnes = { 800, 0, 800, 450 };
-    SDL_FRect boucleForet = { 800, 0, 800, 450 };
-    SDL_FRect bouclePremierPlan = { 800, 0, 800, 450 };
-
-    SDL_FRect boucle2Ciel = { 1600, 0, 1500, 450 };
-    SDL_FRect boucle2Montagnes = { 1600, 0, 800, 450 };
-    SDL_FRect boucle2Foret = { 1600, 0, 800, 450 };
-    SDL_FRect boucle2PremierPlan = { 1600, 0, 800, 450 };
-
-
-    constexpr float vitesse = 200000.0f;
     Uint64 precedent = SDL_GetTicksNS();
-
     bool enCours = true;
     while (enCours) {
         SDL_Event evenement;
@@ -78,6 +79,11 @@ int main(int, char**) {
             if (evenement.type == SDL_EVENT_QUIT) {
                 enCours = false;
             }
+			if (evenement.type == SDL_EVENT_KEY_DOWN && evenement.key.scancode == SDL_SCANCODE_SPACE) {
+                std::cout << "Position du joueur : (" << joueur.Image.x << ", " << joueur.Image.y << ")" << std::endl;
+                std::cout << "Position du Background 1 : (" << back1.x << ", " << back1.y << ")" << std::endl;
+                std::cout << "Position du Background 2 : (" << back2.x << ", " << back2.y << ")" << std::endl << std::endl << std::endl << std::endl;
+			}
         }
         if (!enCours) break;
 
@@ -85,50 +91,31 @@ int main(int, char**) {
         const float delta = (maintenant - precedent) / 1e9f;   /*a Conserver c important*/
         precedent = maintenant;
         const bool* touches = SDL_GetKeyboardState(nullptr);
-        float dx = touches[SDL_SCANCODE_LEFT] - touches[SDL_SCANCODE_RIGHT];
-		float dy = touches[SDL_SCANCODE_UP] - touches[SDL_SCANCODE_DOWN];
+        float dx = touches[SDL_SCANCODE_RIGHT] - touches[SDL_SCANCODE_LEFT];
+		float dy = touches[SDL_SCANCODE_DOWN] - touches[SDL_SCANCODE_UP];
         const float longueur = std::sqrt(dx * dx + dy * dy);
-        if (longueur > 0.0f) {
-            ciel.x += dx / longueur * vitesse * delta * 0.1f;
-            montagnes.x += dx / longueur * vitesse * delta * 0.3f;
-            foret.x += dx / longueur * vitesse * delta * 0.5f;
-            premierPlan.x += dx / longueur * vitesse * delta * 0.7f;
-            boucleCiel.x += dx / longueur * vitesse * delta * 0.1f;
-            boucleMontagnes.x += dx / longueur * vitesse * delta * 0.3f;
-            boucleForet.x += dx / longueur * vitesse * delta * 0.5f;
-            bouclePremierPlan.x += dx / longueur * vitesse * delta * 0.7f;
-            boucle2Ciel.x += dx / longueur * vitesse * delta * 0.1f;
-            boucle2Montagnes.x += dx / longueur * vitesse * delta * 0.3f;
-            boucle2Foret.x += dx / longueur * vitesse * delta * 0.5f;
-            boucle2PremierPlan.x += dx / longueur * vitesse * delta * 0.7f;
+        if (delta == 0.0f)
+        {
+            return 1;
         }
-
-        auto boucler = [](SDL_FRect& gauche, SDL_FRect& centre, SDL_FRect& droite) {
-            const float largeur = centre.w;
-            if (gauche.x <= -largeur) gauche.x += largeur * 3.0f;
-            if (centre.x <= -largeur) centre.x += largeur * 3.0f;
-            if (droite.x <= -largeur) droite.x += largeur * 3.0f;
-            if (gauche.x >= largeur * 2.0f) gauche.x -= largeur * 3.0f;
-            if (centre.x >= largeur * 2.0f) centre.x -= largeur * 3.0f;
-            if (droite.x >= largeur * 2.0f) droite.x -= largeur * 3.0f;
-            };
-        boucler(boucle2Ciel, ciel, boucleCiel);
-        boucler(boucle2Montagnes, montagnes, boucleMontagnes);
-        boucler(boucle2Foret, foret, boucleForet);
-        boucler(boucle2PremierPlan, premierPlan, bouclePremierPlan);
-
-        SDL_RenderTexture(rendu, imageCiel, nullptr, &ciel);
-        SDL_RenderTexture(rendu, imageCiel, nullptr, &boucleCiel);
-        SDL_RenderTexture(rendu, imageCiel, nullptr, &boucle2Ciel);
-        SDL_RenderTexture(rendu, imageMontagnes, nullptr, &montagnes);
-        SDL_RenderTexture(rendu, imageMontagnes, nullptr, &boucleMontagnes);
-        SDL_RenderTexture(rendu, imageMontagnes, nullptr, &boucle2Montagnes);
-        SDL_RenderTexture(rendu, imageForet, nullptr, &foret);
-        SDL_RenderTexture(rendu, imageForet, nullptr, &boucleForet);
-        SDL_RenderTexture(rendu, imageForet, nullptr, &boucle2Foret);
-        SDL_RenderTexture(rendu, imagePremierPlan, nullptr, &premierPlan);
-        SDL_RenderTexture(rendu, imagePremierPlan, nullptr, &bouclePremierPlan);
-        SDL_RenderTexture(rendu, imagePremierPlan, nullptr, &boucle2PremierPlan);
+        joueur.move(dx, dy, delta);
+		paralaxe(rendu, back1, back2, 100.0f, delta);
+		//-----------clear the screen-----------------------------
+        SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
+        SDL_RenderClear(rendu);
+		SDL_SetRenderDrawColor(rendu, 255, 0, 0, 255);
+		SDL_RenderFillRect(rendu, &back1);
+        SDL_SetRenderDrawColor(rendu, 0, 0, 255, 255);
+        SDL_RenderFillRect(rendu, &back2);
+		//-----------draw the player------------------------------
+		for (int i = 0; i < annemis.size(); ++i) {
+			annemis[i].move(delta);
+			SDL_SetRenderDrawColor(rendu, 255, 0, 255, 255);
+			SDL_RenderFillRect(rendu, &annemis[i].Image);
+		}
+		SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
+		SDL_RenderFillRect(rendu, &joueur.Image);
+		//-----------draw the background--------------------------
         SDL_RenderPresent(rendu);
         SDL_Delay(16);
     }

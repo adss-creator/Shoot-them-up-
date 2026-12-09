@@ -7,18 +7,22 @@ class entity
 {
 public:
 	//Declaration des variables
-	SDL_FRect Image_ = { 0, 0, 800, 450 };
 	int life = 1;
 	bool fire = false;
 	float vitesse = 1.0f;
-	float px = 0.0f;
-	float py = 0.0f;
-
+	float px = 1;
+	float py = 1;
+	SDL_FRect Image = { 1, 1, 10, 10 };
+	SDL_Texture* sprite = nullptr;
 	//Declaration des fonctions
 	virtual void move(float dx, float dy, float delta){ 
 		const float longueur = std::sqrt(dx * dx + dy * dy);
-		px += dx / longueur * entity::vitesse * delta;
-		py += dy / longueur * entity::vitesse * delta;
+		if (longueur == 0.0f)
+		{
+			return;
+		}
+		Image.x += dx / longueur * entity::vitesse * delta;
+		Image.y += dy / longueur * entity::vitesse * delta;
 	};
 };
 
