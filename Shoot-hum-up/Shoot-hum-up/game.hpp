@@ -1,4 +1,3 @@
-#include <SDL3/SDL_main.h>
 #include <algorithm>
 #include "SDL3_image/SDL_image.h"
 #include <string>
@@ -6,6 +5,10 @@
 #include <iostream>
 #include "affichage.hpp"
 
+struct Zone {
+    double x, y, largeur, hauteur;
+};
 
-constexpr int largeur = 1920;
-constexpr int hauteur = 1080;
+struct Jeu {
+    static constexpr Zone zone{ 20, 140, 220, 320 };
+};

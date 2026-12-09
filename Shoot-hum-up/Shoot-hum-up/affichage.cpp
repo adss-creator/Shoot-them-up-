@@ -1,9 +1,8 @@
-#include "SDL3/SDL_main.h"
 #include <algorithm>
 #include "SDL3_image/SDL_image.h"
 #include <string>
 #include "affichage.hpp"
-
+ 
 SDL_Texture* chargerImage(SDL_Renderer* rendu, const char* filename) {
     const char* base = SDL_GetBasePath();
     if (!base) {
@@ -16,11 +15,21 @@ SDL_Texture* chargerImage(SDL_Renderer* rendu, const char* filename) {
     return image;
 }
 
-// Chargement des images
-void chargerImages(SDL_Renderer* rendu) {
-    SDL_Texture* imagefond_mer = chargerImage(rendu, "fond-mer.webp");
-    SDL_Texture* imageCrevette = chargerImage(rendu, "crevette.webp");
+
+
+void deplacement(SDL_FRect& fond_mer, SDL_FRect& crevette, SDL_FRect& boucleFond_mer, SDL_FRect& boucleCrevette, SDL_FRect& boucle2Fond_mer, SDL_FRect& boucle2Crevette, float dx, float longueur, float vitesse, float delta)
+{
+    fond_mer.x += dx / longueur * vitesse * delta * 0.1f;
+    crevette.x += dx / longueur * vitesse * delta * 0.3f;
+    boucleFond_mer.x += dx / longueur * vitesse * delta * 0.1f;
+    boucleCrevette.x += dx / longueur * vitesse * delta * 0.3f;
+    boucle2Fond_mer.x += dx / longueur * vitesse * delta * 0.1f;
+    boucle2Crevette.x += dx / longueur * vitesse * delta * 0.3f;
 }
+
+
+
+
 auto boucler = [](SDL_FRect& gauche, SDL_FRect& centre, SDL_FRect& droite) {
     const float largeur = centre.w;
     if (gauche.x >= largeur * 2.0f) gauche.x -= largeur * 3.0f;

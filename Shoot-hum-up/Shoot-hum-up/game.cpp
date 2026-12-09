@@ -6,13 +6,19 @@
 #include <cmath>
 #include <iostream>
 #include "player.hpp"
+#include "affichage.hpp"
 
 int main(int, char**) {
 
+  
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         SDL_Log("Initialisation : %s", SDL_GetError());
         return 1;
     }
+
+    SDL_Window* fenetre = SDL_CreateWindow("Parallaxe", 800, 450, 0);
+
+    SDL_Renderer* rendu = SDL_CreateRenderer(fenetre, nullptr);
 
     if (!fenetre) {
         SDL_Log("Erreur fenÃªtre : %s", SDL_GetError());
@@ -20,10 +26,22 @@ int main(int, char**) {
         return 1;
     }
 
+
     if (!rendu) {
         SDL_DestroyWindow(fenetre);
         SDL_Quit();
         return 1;
+    }
+
+    SDL_Texture* imageCiel = chargerImage(rendu, "ciel.png");
+    SDL_Texture* imageMer = chargerImage(rendu, "mer.png");
+    SDL_Texture* imageSable = chargerImage(rendu, "sable.png");
+    SDL_Texture* imagePlayer = chargerImage(rendu, "player.png");
+    if (!imageCiel || !imageMer || !imageSable || !imagePlayer) {
+        SDL_DestroyRenderer(rendu);
+        SDL_DestroyWindow(fenetre);
+        SDL_Quit();
+        return 2;
     }
 
     constexpr float vitesse = 2000.0f;
@@ -46,16 +64,24 @@ int main(int, char**) {
         float dx = touches[SDL_SCANCODE_LEFT] - touches[SDL_SCANCODE_RIGHT];
         const float longueur = std::sqrt(dx * dx);
         if (longueur > 0.0f) {
-            fond_mer.x += dx / longueur * vitesse * delta * 0.1f;
-            crevette.x += dx / longueur * vitesse * delta * 0.3f;
-            boucleFond_mer.x += dx / longueur * vitesse * delta * 0.1f;
-            boucleCrevette.x += dx / longueur * vitesse * delta * 0.3f;
-            boucle2Fond_mer.x += dx / longueur * vitesse * delta * 0.1f;
-            boucle2Crevette.x += dx / longueur * vitesse * delta * 0.3f;
+            dx /= longueur;
         }
 
+        SDL_FRect coraux = { 0, 0, 800, 450 };
+
+        SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
+        SDL_RenderClear(rendu);
+        SDL_RenderTexture(rendu, imageCiel, nullptr, &coraux);
+        SDL_RenderTexture(rendu, imageMer, nullptr, &coraux);
+        SDL_RenderTexture(rendu, imageSable, nullptr, &coraux);
+        SDL_RenderTexture(rendu, imagePlayer, nullptr, &coraux);
+        SDL_RenderPresent(rendu);
     }
 
+    SDL_DestroyTexture(imageCiel);
+    SDL_DestroyTexture(imageMer);
+    SDL_DestroyTexture(imageSable);
+    SDL_DestroyTexture(imagePlayer);
     SDL_DestroyRenderer(rendu);
     SDL_DestroyWindow(fenetre);
     SDL_Quit();
