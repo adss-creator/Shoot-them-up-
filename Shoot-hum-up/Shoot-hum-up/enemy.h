@@ -3,7 +3,7 @@
 class ennemy : public entity
 {
 public:
-	ennemy(float x, float y) : entity(x, y, 30, 30) {}
+	ennemy(float x, float y) : entity(x, y, 30, 30, 5.0f) {}
 	bool Down = true;
 	bool AToucherGauche = false;
 	void move(float dx, float dy, float delta) override {
@@ -33,15 +33,15 @@ public:
 				py += -1.0f / 1.0f * ennemy::vitesse * delta * 100;
 			}
 		}
-		if (py >= 400)
+		if (py >= 1050)
 		{
 			ennemy::Down = true;
 		}
-		else if (py <= 0)
+		else if (py <= 22.0)
 		{
 			ennemy::Down = false;
 		}
-		if (px >= 760)
+		if (px >= 1900)
 		{
 			ennemy::AToucherGauche = true;
 		}

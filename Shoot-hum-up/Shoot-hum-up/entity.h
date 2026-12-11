@@ -7,7 +7,7 @@ class entity
 {
 public:
 
-	entity(float x, float y, float w, float h) : Image{ x, y, w, h } {}
+	entity(float x, float y, float w, float h, float vitesse) : Image{ x, y, w, h }, vitesse{ vitesse } {}
 
 	//Declaration des variables
 	int life = 1;
