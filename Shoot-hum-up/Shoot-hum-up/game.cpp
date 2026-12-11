@@ -8,6 +8,7 @@
 #include "player.hpp"
 #include "affichage.hpp"
 #include "materiaux.hpp"
+#include "enemy.h"
 
 
 int main(int, char**) {
@@ -26,7 +27,7 @@ int main(int, char**) {
         return 1;
     }
 
-    SDL_Window* fenetre = SDL_CreateWindow("Parallaxe", 800, 450, 0);
+    SDL_Window* fenetre = SDL_CreateWindow("Parallaxe", 1920, 1080, 0);
 
     SDL_Renderer* rendu = SDL_CreateRenderer(fenetre, nullptr);
 
@@ -58,18 +59,24 @@ int main(int, char**) {
     /*SDL_FRect ciel = { 0, 0, 800, 450 };
     SDL_FRect mer = { 0, 0, 800, 450 };
     SDL_FRect sable = { 0, 0, 800, 450 };*/
-    SDL_FRect player = { 0, 0, 800, 450 };
-    SDL_FRect ennemie = { 100, 100, 50, 50 };
 
    
     Uint64 precedent = SDL_GetTicksNS();
+
+    player user(1, 1);
+	ennemy enn(400, 200);
 
     bool enCours = true;
     while (enCours) {
         SDL_Event evenement;
         while (SDL_PollEvent(&evenement)) {
-            if (evenement.type == SDL_EVENT_QUIT) {
+            if (evenement.type == SDL_EVENT_QUIT || evenement.key.scancode == SDL_SCANCODE_ESCAPE) {
                 enCours = false;
+            }
+            if (evenement.type == SDL_EVENT_KEY_DOWN && evenement.key.scancode == SDL_SCANCODE_SPACE) {
+                std::cout << "Position du joueur : (" << user.Image.x << ", " << user.Image.y << ")" << std::endl;
+                std::cout << "Position du Background 1 : (" << ciel.image.x << ", " << ciel.image.y << ")" << std::endl;
+                std::cout << "Position du Background 2 : (" << mer.image.x << ", " << mer.image.y << ")" << std::endl << std::endl << std::endl << std::endl;
             }
         }
         if (!enCours) break;
@@ -79,11 +86,18 @@ int main(int, char**) {
         precedent = maintenant;
         const bool* touches = SDL_GetKeyboardState(nullptr);
         float dx = touches[SDL_SCANCODE_LEFT] - touches[SDL_SCANCODE_RIGHT];
+		float dy = touches[SDL_SCANCODE_UP] - touches[SDL_SCANCODE_DOWN];
         const float longueur = std::sqrt(dx * dx);
+        if (delta == 0.0f)
+        {
+            return 1;
+        }
 		
 		ciel.deplacer(delta);
 		mer.deplacer(delta);
 		sable.deplacer(delta);
+		user.move(-dx, -dy, delta);
+		enn.move(1, 1, delta);
 
 		SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
         SDL_RenderClear(rendu);
@@ -93,7 +107,9 @@ int main(int, char**) {
         SDL_RenderTexture(rendu, imageMer, nullptr, &mer.image2);
         SDL_RenderTexture(rendu, imageSable, nullptr, &sable.image);
         SDL_RenderTexture(rendu, imageSable, nullptr, &sable.image2);   
-        SDL_RenderTexture(rendu, imagePlayer, nullptr, &player);
+        SDL_RenderTexture(rendu, imagePlayer, nullptr, &user.Image);
+		SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
+		SDL_RenderFillRect(rendu, &enn.Image);
         SDL_RenderPresent(rendu);
     }
 
