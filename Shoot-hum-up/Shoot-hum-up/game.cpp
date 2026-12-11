@@ -7,9 +7,19 @@
 #include <iostream>
 #include "player.hpp"
 #include "affichage.hpp"
+#include "materiaux.hpp"
+
 
 int main(int, char**) {
-
+	Materiau ciel;
+	ciel.vitesse = 50.0f;
+	ciel.coef = 0.5f;
+	Materiau mer;
+	mer.vitesse = 100.0f;
+	mer.coef = 0.75f;
+	Materiau sable;
+	sable.vitesse = 200.0f;
+	sable.coef = 1.0f;
   
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         SDL_Log("Initialisation : %s", SDL_GetError());
@@ -44,7 +54,14 @@ int main(int, char**) {
         return 2;
     }
 
-    constexpr float vitesse = 2000.0f;
+
+    /*SDL_FRect ciel = { 0, 0, 800, 450 };
+    SDL_FRect mer = { 0, 0, 800, 450 };
+    SDL_FRect sable = { 0, 0, 800, 450 };*/
+    SDL_FRect player = { 0, 0, 800, 450 };
+    SDL_FRect ennemie = { 100, 100, 50, 50 };
+
+   
     Uint64 precedent = SDL_GetTicksNS();
 
     bool enCours = true;
@@ -63,18 +80,20 @@ int main(int, char**) {
         const bool* touches = SDL_GetKeyboardState(nullptr);
         float dx = touches[SDL_SCANCODE_LEFT] - touches[SDL_SCANCODE_RIGHT];
         const float longueur = std::sqrt(dx * dx);
-        if (longueur > 0.0f) {
-            dx /= longueur;
-        }
+		
+		ciel.deplacer(delta);
+		mer.deplacer(delta);
+		sable.deplacer(delta);
 
-        SDL_FRect coraux = { 0, 0, 800, 450 };
-
-        SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
+		SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
         SDL_RenderClear(rendu);
-        SDL_RenderTexture(rendu, imageCiel, nullptr, &coraux);
-        SDL_RenderTexture(rendu, imageMer, nullptr, &coraux);
-        SDL_RenderTexture(rendu, imageSable, nullptr, &coraux);
-        SDL_RenderTexture(rendu, imagePlayer, nullptr, &coraux);
+        SDL_RenderTexture(rendu, imageCiel, nullptr, &ciel.image);
+        SDL_RenderTexture(rendu, imageCiel, nullptr, &ciel.image2);
+        SDL_RenderTexture(rendu, imageMer, nullptr, &mer.image);
+        SDL_RenderTexture(rendu, imageMer, nullptr, &mer.image2);
+        SDL_RenderTexture(rendu, imageSable, nullptr, &sable.image);
+        SDL_RenderTexture(rendu, imageSable, nullptr, &sable.image2);   
+        SDL_RenderTexture(rendu, imagePlayer, nullptr, &player);
         SDL_RenderPresent(rendu);
     }
 

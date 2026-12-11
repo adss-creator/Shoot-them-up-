@@ -165,7 +165,11 @@ copy /Y "C:\Dev\SDL3\lib\x64\SDL3.dll" "$(TargetDir)SDL3.dll"</Command>
     <ClInclude Include="affichage.hpp" />
     <ClInclude Include="enemy.h" />
     <ClInclude Include="game.hpp" />
+    <ClInclude Include="materiaux.hpp" />
     <ClInclude Include="player.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="waves.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
