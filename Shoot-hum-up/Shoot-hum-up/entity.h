@@ -6,14 +6,17 @@
 class entity
 {
 public:
+
+	entity(float x, float y, float w, float h) : Image{ x, y, w, h } {}
+
 	//Declaration des variables
 	int life = 1;
+	SDL_FRect Image = { 1, 1, 10, 10 };
 	bool fire = false;
 	float vitesse = 1.0f;
-	float px = 1;
-	float py = 1;
-	SDL_FRect Image = { 1, 1, 10, 10 };
 	SDL_Texture* sprite = nullptr;
+
+
 	//Declaration des fonctions
 	virtual void move(float dx, float dy, float delta){ 
 		const float longueur = std::sqrt(dx * dx + dy * dy);

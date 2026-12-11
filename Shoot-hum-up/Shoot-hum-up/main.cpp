@@ -57,14 +57,15 @@ int main(int, char**) {
         SDL_Quit();
         return 3;
     }
-	player joueur;
-    std::vector<ennemy> annemis = {
-            {{750, 200, 30, 30},750,200 },
+	player user(100, 100);
+	ennemy ennemi1(750, 200);
+    /*std::vector<ennemy> annemis = {
+            {{750, 200, 30, 30},750,200  },
             {{750, 100, 30, 30},750,100  },
             {{750, 300, 30, 30},750,300  },
-            {{750, 0, 30, 30},750,0  },
+            {{750,   0, 30, 30},750,0    },
             {{750, 450, 30, 30},750,450  }
-    };
+    };*/
 	SDL_FRect back1 = { 0, 0, 800, 500 };
 	SDL_FRect back2 = { 800, 0, 800, 500 };
 
@@ -80,7 +81,7 @@ int main(int, char**) {
                 enCours = false;
             }
 			if (evenement.type == SDL_EVENT_KEY_DOWN && evenement.key.scancode == SDL_SCANCODE_SPACE) {
-                std::cout << "Position du joueur : (" << joueur.Image.x << ", " << joueur.Image.y << ")" << std::endl;
+                std::cout << "Position du joueur : (" << user.Image.x << ", " << user.Image.y << ")" << std::endl;
                 std::cout << "Position du Background 1 : (" << back1.x << ", " << back1.y << ")" << std::endl;
                 std::cout << "Position du Background 2 : (" << back2.x << ", " << back2.y << ")" << std::endl << std::endl << std::endl << std::endl;
 			}
@@ -98,8 +99,10 @@ int main(int, char**) {
         {
             return 1;
         }
-        joueur.move(dx, dy, delta);
+        user.move(dx, dy, delta);
 		paralaxe(rendu, back1, back2, 100.0f, delta);
+        ennemi1.move(1, 1, delta);
+		std::cout << "delta : " << delta << std::endl;
 		//-----------clear the screen-----------------------------
         SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
         SDL_RenderClear(rendu);
@@ -108,13 +111,11 @@ int main(int, char**) {
         SDL_SetRenderDrawColor(rendu, 0, 0, 255, 255);
         SDL_RenderFillRect(rendu, &back2);
 		//-----------draw the player------------------------------
-		for (int i = 0; i < annemis.size(); ++i) {
-			annemis[i].move(delta);
-			SDL_SetRenderDrawColor(rendu, 255, 0, 255, 255);
-			SDL_RenderFillRect(rendu, &annemis[i].Image);
-		}
+		SDL_SetRenderDrawColor(rendu, 255, 0, 255, 255);
+		SDL_RenderFillRect(rendu, &ennemi1.Image);
+		
 		SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
-		SDL_RenderFillRect(rendu, &joueur.Image);
+		SDL_RenderFillRect(rendu, &user.Image);
 		//-----------draw the background--------------------------
         SDL_RenderPresent(rendu);
         SDL_Delay(16);

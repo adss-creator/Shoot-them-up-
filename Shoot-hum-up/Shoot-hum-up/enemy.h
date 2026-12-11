@@ -3,12 +3,12 @@
 class ennemy : public entity
 {
 public:
-	SDL_FRect Image = { 750, 200, 30, 30 };
-	float px = 750;
-	float py = 200;
+	ennemy(float x, float y) : entity(x, y, 30, 30) {}
 	bool Down = true;
 	bool AToucherGauche = false;
-	void move(float delta) {
+	void move(float dx, float dy, float delta) override {
+		float px = Image.x;
+		float py = Image.y;
 		if (AToucherGauche)
 		{
 			px += -1.0f / 1.0f * ennemy::vitesse * delta * 100;
