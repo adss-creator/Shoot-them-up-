@@ -1,6 +1,4 @@
-#include <SDL3/SDL_main.h>
-#include "player.hpp"
-#include "enemy.h"
+
 #include <algorithm>
 #include "SDL3_image/SDL_image.h"
 #include <string>

@@ -1,0 +1,11 @@
+# Une ligne 'wave' commence une nouvelle vague.
+# Format ennemi : type position_x position_y
+
+wave
+coraux 800 100
+coraux 800 250
+
+wave
+coraux 800 75
+coraux 950 175
+coraux 1100 275
