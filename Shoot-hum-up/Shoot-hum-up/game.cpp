@@ -9,6 +9,7 @@
 #include "affichage.hpp"
 #include "materiaux.hpp"
 #include "enemy.h"
+#include "waves.txt"
 
 
 int main(int, char**) {
@@ -65,6 +66,7 @@ int main(int, char**) {
 
     player user(1, 1);
 	ennemy enn(400, 200);
+
 
     bool enCours = true;
     while (enCours) {
