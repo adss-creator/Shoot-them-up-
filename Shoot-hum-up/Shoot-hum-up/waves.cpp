@@ -1,14 +1,28 @@
-#pragma once
+#include "waves.hpp"
 
-#include <algorithm>
-#include <sstream>
-#include <string>
-#include <vector>
-#include <SDL3/SDL.h>
+#include <fstream>
 
-struct Spawn {  // secondes depuis le debut de la partie
-    float x;
-    float y;
-    float vitesse;
-};
+std::vector<Spawn> chargerVagues(const std::string& nomFichier)
+{
+	std::vector<Spawn> vagues;
+	std::ifstream fichier(nomFichier);
 
+	if (!fichier)
+	{
+		return vagues;
+	}
+
+	std::string ligne;
+	while (std::getline(fichier, ligne))
+	{
+		std::istringstream flux(ligne);
+		Spawn spawn{};
+
+		if (flux >> spawn.x >> spawn.y >> spawn.vitesse)
+		{
+			vagues.push_back(spawn);
+		}
+	}
+
+	return vagues;
+}

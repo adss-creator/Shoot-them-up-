@@ -10,8 +10,7 @@
 #include "materiaux.hpp"
 #include "enemy.h"
 #include <vector>
-
-
+#include "waves.hpp"
 
 
 int main(int, char**) {
@@ -51,7 +50,8 @@ int main(int, char**) {
     SDL_Texture* imageMer = chargerImage(rendu, "mer.png");
     SDL_Texture* imageSable = chargerImage(rendu, "sable.png");
     SDL_Texture* imagePlayer = chargerImage(rendu, "player.png");
-    if (!imageCiel || !imageMer || !imageSable || !imagePlayer) {
+    SDL_Texture* imageEnnemi = chargerImage(rendu, "blopfish.png");
+    if (!imageCiel || !imageMer || !imageSable || !imagePlayer || !imageEnnemi) {
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
         SDL_Quit();
@@ -67,13 +67,13 @@ int main(int, char**) {
     Uint64 precedent = SDL_GetTicksNS();
 
     player user(1, 1);
-	ennemy enn(400, 200);
 
     std::vector<Spawn> vagues = chargerVagues("waves.txt");
     std::vector<ennemy> ennemis;
     size_t prochain = 0;
     float temps = 0.0f;
 
+ 
     bool enCours = true;
     while (enCours) {
         SDL_Event evenement;
@@ -100,12 +100,18 @@ int main(int, char**) {
         {
             return 1;
         }
-		
+
+        for (ennemy& ennemi : ennemis)
+        {
+            ennemi.move(1, 1, delta);
+        }
+
+
 		ciel.deplacer(delta);
 		mer.deplacer(delta);
 		sable.deplacer(delta);
 		user.move(-dx, -dy, delta);
-		enn.move(1, 1, delta);
+        
 
 		SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
         SDL_RenderClear(rendu);
@@ -117,7 +123,15 @@ int main(int, char**) {
         SDL_RenderTexture(rendu, imageSable, nullptr, &sable.image2);   
         SDL_RenderTexture(rendu, imagePlayer, nullptr, &user.Image);
 		SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
-		SDL_RenderFillRect(rendu, &enn.Image);
+        for (ennemy& ennemi : ennemis)
+        {
+            SDL_RenderTexture(
+                rendu,
+                imageEnnemi,
+                nullptr,
+                &ennemi.Image
+            );
+        }
         SDL_RenderPresent(rendu);
     }
 
@@ -125,6 +139,7 @@ int main(int, char**) {
     SDL_DestroyTexture(imageMer);
     SDL_DestroyTexture(imageSable);
     SDL_DestroyTexture(imagePlayer);
+    SDL_DestroyTexture(imageEnnemi);
     SDL_DestroyRenderer(rendu);
     SDL_DestroyWindow(fenetre);
     SDL_Quit();
