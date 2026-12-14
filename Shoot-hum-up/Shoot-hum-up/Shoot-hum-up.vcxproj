@@ -162,6 +162,7 @@ copy /Y "C:\Dev\SDL3\lib\x64\SDL3.dll" "$(TargetDir)SDL3.dll"</Command>
     <ClCompile Include="game.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="player.cpp" />
+    <ClCompile Include="waves.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="affichage.hpp" />
@@ -171,6 +172,7 @@ copy /Y "C:\Dev\SDL3\lib\x64\SDL3.dll" "$(TargetDir)SDL3.dll"</Command>
     <ClInclude Include="game.hpp" />
     <ClInclude Include="materiaux.hpp" />
     <ClInclude Include="player.hpp" />
+    <ClInclude Include="waves.hpp" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="waves.txt" />

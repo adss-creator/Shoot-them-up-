@@ -1,15 +1,17 @@
-#include "game.hpp"
 #include <SDL3/SDL_main.h>
 #include <algorithm>
 #include "SDL3_image/SDL_image.h"
 #include <string>
 #include <cmath>
+#include "game.hpp"
 #include <iostream>
 #include "player.hpp"
 #include "affichage.hpp"
 #include "materiaux.hpp"
 #include "enemy.h"
-#include "waves.txt"
+#include <vector>
+
+
 
 
 int main(int, char**) {
@@ -67,6 +69,10 @@ int main(int, char**) {
     player user(1, 1);
 	ennemy enn(400, 200);
 
+    std::vector<Spawn> vagues = chargerVagues("waves.txt");
+    std::vector<ennemy> ennemis;
+    size_t prochain = 0;
+    float temps = 0.0f;
 
     bool enCours = true;
     while (enCours) {
