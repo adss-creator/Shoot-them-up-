@@ -13,16 +13,45 @@
 
 
 int main(int, char**) {
-	Materiau ciel;
-	ciel.vitesse = 50.0f;
-	ciel.coef = 0.5f;
-	Materiau mer;
-	mer.vitesse = 100.0f;
-	mer.coef = 0.75f;
-	Materiau sable;
-	sable.vitesse = 200.0f;
-	sable.coef = 1.0f;
-  
+	Materiau Sun;
+	Sun.vitesse = 0.0f;
+	Sun.coef = 0.5f;
+	Materiau cloud;
+	cloud.vitesse = 5.0f;
+	cloud.coef = 0.1f;
+	Materiau island;
+	island.vitesse = 5.0f;
+	island.coef = 0.3f;
+    Materiau wave;
+    wave.vitesse = 10.0f;
+    wave.coef = 1.0f;
+	Materiau dune1;
+	dune1.vitesse = 30.0f;
+	dune1.coef = 1.0f;
+	dune1.image = { 0, 0, 9600, 1080 };
+	dune1.image2 = { 9600, 0, 9600, 1080 };
+	Materiau dune2;
+	dune2.vitesse = 40.0f;
+	dune2.coef = 1.0f;
+	Materiau lightBack1;
+	lightBack1.vitesse = 30.0f;
+	lightBack1.coef = 0.5f;
+	Materiau lightBack2;
+	lightBack2.vitesse = 40.0f;
+	lightBack2.coef = 0.5f;
+    Materiau light;
+	light.vitesse = 20.0f;
+	light.coef = 1.0f;
+	Materiau blueFiltre;
+	blueFiltre.vitesse = 20.0f;
+	blueFiltre.coef = 1.0f;
+	blueFiltre.image.y -= 3;
+	blueFiltre.image2.y -= 3;
+	Materiau sand;
+	sand.vitesse = 50.0f;
+	sand.coef = 1.0f;
+
+
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         SDL_Log("Initialisation : %s", SDL_GetError());
         return 1;
@@ -45,11 +74,19 @@ int main(int, char**) {
         return 1;
     }
 
-    SDL_Texture* imageCiel = chargerImage(rendu, "ciel.png");
-    SDL_Texture* imageMer = chargerImage(rendu, "mer.png");
-    SDL_Texture* imageSable = chargerImage(rendu, "sable.png");
-    SDL_Texture* imagePlayer = chargerImage(rendu, "player.png");
-    if (!imageCiel || !imageMer || !imageSable || !imagePlayer) {
+    SDL_Texture* imageSun = chargerImage(rendu, "sprite/sun.png");
+    SDL_Texture* imageCloud = chargerImage(rendu, "sprite/cloud.png");
+    SDL_Texture* imageIsland = chargerImage(rendu, "sprite/island.png");
+    SDL_Texture* imageWave = chargerImage(rendu, "sprite/wave.png");
+    SDL_Texture* imageDune1 = chargerImage(rendu, "sprite/dune long.png");
+    SDL_Texture* imageDune2 = chargerImage(rendu, "sprite/dune.png");
+    SDL_Texture* imageLightBack1 = chargerImage(rendu, "sprite/light water3.png");
+    SDL_Texture* imageLightBack2 = chargerImage(rendu, "sprite/light water2.png");
+    SDL_Texture* imageLight = chargerImage(rendu, "sprite/light water.png");
+    SDL_Texture* imageBlueFiltre = chargerImage(rendu, "sprite/blue filtre.png");
+    SDL_Texture* imageSand = chargerImage(rendu, "sprite/sable 1.png");
+    SDL_Texture* imagePlayer = chargerImage(rendu, "sprite/crevet.png");
+    if (!imageSun || !imageCloud || !imageIsland || !imageWave || !imageDune1 || !imageDune2 || !imageLightBack1 || !imageLightBack2 || !imageLight || !imageBlueFiltre || !imageSand) {
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
         SDL_Quit();
@@ -64,7 +101,7 @@ int main(int, char**) {
    
     Uint64 precedent = SDL_GetTicksNS();
 
-    player user(1, 1);
+    player user(1, 576);
 	ennemy enn(400, 200);
 
 
@@ -77,8 +114,6 @@ int main(int, char**) {
             }
             if (evenement.type == SDL_EVENT_KEY_DOWN && evenement.key.scancode == SDL_SCANCODE_SPACE) {
                 std::cout << "Position du joueur : (" << user.Image.x << ", " << user.Image.y << ")" << std::endl;
-                std::cout << "Position du Background 1 : (" << ciel.image.x << ", " << ciel.image.y << ")" << std::endl;
-                std::cout << "Position du Background 2 : (" << mer.image.x << ", " << mer.image.y << ")" << std::endl << std::endl << std::endl << std::endl;
             }
         }
         if (!enCours) break;
@@ -95,30 +130,66 @@ int main(int, char**) {
             return 1;
         }
 		
-		ciel.deplacer(delta);
-		mer.deplacer(delta);
-		sable.deplacer(delta);
-		user.move(-dx, -dy, delta);
-		enn.move(1, 1, delta);
+		cloud.deplacer(delta);
+		island.deplacer(delta);
+		wave.deplacer(delta);
+		dune1.deplacer(delta);
+		dune2.deplacer(delta);
+		lightBack1.deplacer(delta);
+		lightBack2.deplacer(delta);
+		light.deplacer(delta);
+		blueFiltre.deplacer(delta);
+		sand.deplacer(delta);
+
+		user.move(-dx, -dy, delta, bullets);
+		enn.move(1, 1, delta, bullets);
 
 		SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
         SDL_RenderClear(rendu);
-        SDL_RenderTexture(rendu, imageCiel, nullptr, &ciel.image);
-        SDL_RenderTexture(rendu, imageCiel, nullptr, &ciel.image2);
-        SDL_RenderTexture(rendu, imageMer, nullptr, &mer.image);
-        SDL_RenderTexture(rendu, imageMer, nullptr, &mer.image2);
-        SDL_RenderTexture(rendu, imageSable, nullptr, &sable.image);
-        SDL_RenderTexture(rendu, imageSable, nullptr, &sable.image2);   
+        SDL_RenderTexture(rendu, imageSun, nullptr, &Sun.image);
+        SDL_RenderTexture(rendu, imageCloud, nullptr, &cloud.image);
+        SDL_RenderTexture(rendu, imageCloud, nullptr, &cloud.image2);
+        SDL_RenderTexture(rendu, imageIsland, nullptr, &island.image);
+        SDL_RenderTexture(rendu, imageIsland, nullptr, &island.image2);
+        SDL_RenderTexture(rendu, imageWave, nullptr, &wave.image);
+        SDL_RenderTexture(rendu, imageWave, nullptr, &wave.image2);
+		SDL_RenderTexture(rendu, imageDune1, nullptr, &dune1.image);
+		SDL_RenderTexture(rendu, imageDune1, nullptr, &dune1.image2);
+        SDL_RenderTexture(rendu, imageDune2, nullptr, &dune2.image);
+        SDL_RenderTexture(rendu, imageDune2, nullptr, &dune2.image2);
+        SDL_RenderTexture(rendu, imageLightBack1, nullptr, &lightBack1.image);
+        SDL_RenderTexture(rendu, imageLightBack1, nullptr, &lightBack1.image2);
+        SDL_RenderTexture(rendu, imageLightBack2, nullptr, &lightBack2.image);
+        SDL_RenderTexture(rendu, imageLightBack2, nullptr, &lightBack2.image2);
+        SDL_RenderTexture(rendu, imageLight, nullptr, &light.image);
+        SDL_RenderTexture(rendu, imageLight, nullptr, &light.image2);
         SDL_RenderTexture(rendu, imagePlayer, nullptr, &user.Image);
+        SDL_RenderTexture(rendu, imageBlueFiltre, nullptr, &blueFiltre.image);
+        SDL_RenderTexture(rendu, imageBlueFiltre, nullptr, &blueFiltre.image2);
+        SDL_RenderTexture(rendu, imageSand, nullptr, &sand.image);
+        SDL_RenderTexture(rendu, imageSand, nullptr, &sand.image2);
+		SDL_SetRenderDrawColor(rendu, 255, 0, 0, 255);
+        for(int i = 0; i < bullets.size(); i++)
+		{
+			SDL_RenderFillRect(rendu, &bullets[i].Image);
+		}
 		SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
 		SDL_RenderFillRect(rendu, &enn.Image);
         SDL_RenderPresent(rendu);
     }
 
-    SDL_DestroyTexture(imageCiel);
-    SDL_DestroyTexture(imageMer);
-    SDL_DestroyTexture(imageSable);
+    SDL_DestroyTexture(imageSun);
+    SDL_DestroyTexture(imageCloud);
+    SDL_DestroyTexture(imageIsland);
+    SDL_DestroyTexture(imageWave);
+    SDL_DestroyTexture(imageDune1);
+    SDL_DestroyTexture(imageDune2);
+    SDL_DestroyTexture(imageLightBack1);
+    SDL_DestroyTexture(imageLightBack2);
+    SDL_DestroyTexture(imageLight);
     SDL_DestroyTexture(imagePlayer);
+    SDL_DestroyTexture(imageBlueFiltre);
+    SDL_DestroyTexture(imageSand);
     SDL_DestroyRenderer(rendu);
     SDL_DestroyWindow(fenetre);
     SDL_Quit();

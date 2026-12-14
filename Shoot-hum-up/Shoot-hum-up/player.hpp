@@ -5,7 +5,7 @@ class player : public entity
 {
 public:
 	//----constructeur---------------------------------------
-	player(float x, float y) : entity(x, y, 600, 250 , 10.0f) {}
+	player(float x, float y) : entity(x, y, 84, 52, 10.0f) {}
 	
 	//----variables------------------------------------------
 	int life = 3;
