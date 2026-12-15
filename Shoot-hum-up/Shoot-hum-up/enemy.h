@@ -3,7 +3,8 @@
 class ennemy : public entity
 {
 public:
-	ennemy(float x, float y) : entity(x, y, 30, 30, 5.0f) {}
+	int type = 1;
+	ennemy(float x, float y, int enemyType) : entity(x, y, 30, 30, 5.0f), type(enemyType) {}
 	bool Down = true;
 	bool AToucherGauche = false;
 	void move(float dx, float dy, float delta) override {

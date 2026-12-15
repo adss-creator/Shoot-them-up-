@@ -50,8 +50,15 @@ int main(int, char**) {
     SDL_Texture* imageMer = chargerImage(rendu, "mer.png");
     SDL_Texture* imageSable = chargerImage(rendu, "sable.png");
     SDL_Texture* imagePlayer = chargerImage(rendu, "player.png");
-    SDL_Texture* imageEnnemi = chargerImage(rendu, "blopfish.png");
-    if (!imageCiel || !imageMer || !imageSable || !imagePlayer || !imageEnnemi) {
+    SDL_Texture* imageEnnemiType1 =
+        chargerImage(rendu, "poisson-protection.png");
+
+    SDL_Texture* imageEnnemiType2 =
+        chargerImage(rendu, "blopfish.png");
+
+    SDL_Texture* imageEnnemiType3 =
+        chargerImage(rendu, "poisson-lanthern.png");
+    if (!imageCiel || !imageMer || !imageSable || !imagePlayer || !imageEnnemiType2 || !imageEnnemiType1 || !imageEnnemiType3) {
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
         SDL_Quit();
@@ -93,6 +100,18 @@ int main(int, char**) {
         const float delta = (maintenant - precedent) / 1e9f;
         precedent = maintenant;
         const bool* touches = SDL_GetKeyboardState(nullptr);
+        while (prochain < vagues.size())
+        {
+            const Spawn& spawn = vagues[prochain];
+
+            ennemis.emplace_back(spawn.x, spawn.y, spawn.type);
+            ennemis.back().vitesse = spawn.vitesse;
+            ennemis.back().Image.w = spawn.largeurEnnemi; 
+            ennemis.back().Image.h = spawn.hauteurEnnemi;
+			ennemis.back().type = spawn.type;
+
+            prochain++;
+        }
         float dx = touches[SDL_SCANCODE_LEFT] - touches[SDL_SCANCODE_RIGHT];
 		float dy = touches[SDL_SCANCODE_UP] - touches[SDL_SCANCODE_DOWN];
         const float longueur = std::sqrt(dx * dx);
@@ -100,10 +119,23 @@ int main(int, char**) {
         {
             return 1;
         }
-
+       
         for (ennemy& ennemi : ennemis)
         {
             ennemi.move(1, 1, delta);
+            SDL_Texture* texture = imageEnnemiType1;
+
+            if (ennemi.type == 2)
+            {
+                texture = imageEnnemiType2;
+            }
+            else if (ennemi.type == 3)
+            {
+                texture = imageEnnemiType3;
+            }
+
+            SDL_RenderTexture(rendu, texture, nullptr, &ennemi.Image);
+
         }
 
 
@@ -122,24 +154,24 @@ int main(int, char**) {
         SDL_RenderTexture(rendu, imageSable, nullptr, &sable.image);
         SDL_RenderTexture(rendu, imageSable, nullptr, &sable.image2);   
         SDL_RenderTexture(rendu, imagePlayer, nullptr, &user.Image);
-		SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
         for (ennemy& ennemi : ennemis)
         {
-            SDL_RenderTexture(
-                rendu,
-                imageEnnemi,
-                nullptr,
-                &ennemi.Image
-            );
+            SDL_RenderTexture(rendu, imageEnnemiType1, nullptr, &ennemi.Image);
+            SDL_RenderTexture(rendu, imageEnnemiType2, nullptr, &ennemi.Image);
+            SDL_RenderTexture(rendu, imageEnnemiType3, nullptr, &ennemi.Image);
         }
         SDL_RenderPresent(rendu);
+		SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
+       
     }
 
     SDL_DestroyTexture(imageCiel);
     SDL_DestroyTexture(imageMer);
     SDL_DestroyTexture(imageSable);
     SDL_DestroyTexture(imagePlayer);
-    SDL_DestroyTexture(imageEnnemi);
+    SDL_DestroyTexture(imageEnnemiType1);
+    SDL_DestroyTexture(imageEnnemiType2);
+    SDL_DestroyTexture(imageEnnemiType3);
     SDL_DestroyRenderer(rendu);
     SDL_DestroyWindow(fenetre);
     SDL_Quit();

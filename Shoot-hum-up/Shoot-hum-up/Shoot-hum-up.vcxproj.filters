@@ -69,4 +69,27 @@
   <ItemGroup>
     <Text Include="waves.txt" />
   </ItemGroup>
+  <ItemGroup>
+    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\blopfish.png">
+      <Filter>Fichiers de ressources</Filter>
+    </Image>
+    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\ciel.png">
+      <Filter>Fichiers de ressources</Filter>
+    </Image>
+    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\mer.png">
+      <Filter>Fichiers de ressources</Filter>
+    </Image>
+    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\player.png">
+      <Filter>Fichiers de ressources</Filter>
+    </Image>
+    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\poisson-lanthern.png">
+      <Filter>Fichiers de ressources</Filter>
+    </Image>
+    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\poisson-protection.png">
+      <Filter>Fichiers de ressources</Filter>
+    </Image>
+    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\sable.png">
+      <Filter>Fichiers de ressources</Filter>
+    </Image>
+  </ItemGroup>
 </Project>

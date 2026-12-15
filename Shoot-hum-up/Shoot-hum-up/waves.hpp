@@ -6,10 +6,15 @@
 #include <vector>
 #include <SDL3/SDL.h>
 
-struct Spawn {  // secondes depuis le debut de la partie
+struct Spawn
+{
+    int vague;
+    int type;
     float x;
     float y;
     float vitesse;
+    float largeurEnnemi;
+    float hauteurEnnemi;
 };
 
 std::vector<Spawn> chargerVagues(const std::string& nomFichier);

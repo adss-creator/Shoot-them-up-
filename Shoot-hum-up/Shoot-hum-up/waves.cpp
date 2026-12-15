@@ -18,7 +18,13 @@ std::vector<Spawn> chargerVagues(const std::string& nomFichier)
 		std::istringstream flux(ligne);
 		Spawn spawn{};
 
-		if (flux >> spawn.x >> spawn.y >> spawn.vitesse)
+		if (flux >> spawn.vague
+			>> spawn.type
+			>> spawn.x
+			>> spawn.y
+			>> spawn.vitesse
+			>> spawn.largeurEnnemi
+			>> spawn.hauteurEnnemi)
 		{
 			vagues.push_back(spawn);
 		}

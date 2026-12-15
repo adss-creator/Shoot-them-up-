@@ -177,6 +177,15 @@ copy /Y "C:\Dev\SDL3\lib\x64\SDL3.dll" "$(TargetDir)SDL3.dll"</Command>
   <ItemGroup>
     <Text Include="waves.txt" />
   </ItemGroup>
+  <ItemGroup>
+    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\blopfish.png" />
+    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\ciel.png" />
+    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\mer.png" />
+    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\player.png" />
+    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\poisson-lanthern.png" />
+    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\poisson-protection.png" />
+    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\sable.png" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
