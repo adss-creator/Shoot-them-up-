@@ -1,6 +1,7 @@
 #include "game.hpp"
 #include <SDL3/SDL_main.h>
 #include <algorithm>
+#include <vector>
 #include "SDL3_image/SDL_image.h"
 #include <string>
 #include <cmath>
@@ -10,6 +11,9 @@
 #include "materiaux.hpp"
 #include "enemy.h"
 #include "waves.txt"
+#include "bullet.h"
+
+
 
 
 int main(int, char**) {
@@ -28,8 +32,8 @@ int main(int, char**) {
 	Materiau dune1;
 	dune1.vitesse = 30.0f;
 	dune1.coef = 1.0f;
-	dune1.image = { 0, 0, 9600, 1080 };
-	dune1.image2 = { 9600, 0, 9600, 1080 };
+	dune1.image = { 0, 0, HWindth * 4, WWindth };
+	dune1.image2 = { HWindth * 4, 0, HWindth * 4, WWindth };
 	Materiau dune2;
 	dune2.vitesse = 40.0f;
 	dune2.coef = 1.0f;
@@ -52,12 +56,15 @@ int main(int, char**) {
 	sand.coef = 1.0f;
 
 
+	std::vector<bullet> B;
+
+
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         SDL_Log("Initialisation : %s", SDL_GetError());
         return 1;
     }
 
-    SDL_Window* fenetre = SDL_CreateWindow("Parallaxe", 1920, 1080, 0);
+    SDL_Window* fenetre = SDL_CreateWindow("Parallaxe", HWindth, WWindth, 0);
 
     SDL_Renderer* rendu = SDL_CreateRenderer(fenetre, nullptr);
 
@@ -101,7 +108,7 @@ int main(int, char**) {
    
     Uint64 precedent = SDL_GetTicksNS();
 
-    player user(1, 576);
+    player user(1, 1);
 	ennemy enn(400, 200);
 
 
@@ -112,9 +119,11 @@ int main(int, char**) {
             if (evenement.type == SDL_EVENT_QUIT || evenement.key.scancode == SDL_SCANCODE_ESCAPE) {
                 enCours = false;
             }
-            if (evenement.type == SDL_EVENT_KEY_DOWN && evenement.key.scancode == SDL_SCANCODE_SPACE) {
-                std::cout << "Position du joueur : (" << user.Image.x << ", " << user.Image.y << ")" << std::endl;
-            }
+			if (evenement.type == SDL_EVENT_KEY_DOWN && evenement.key.scancode == SDL_SCANCODE_F || evenement.key.scancode == SDL_SCANCODE_G) {
+				user.fire(user.Image.x + user.Image.w / 2, user.Image.y + user.Image.h / 2);
+				B.emplace_back(user.Image.x + user.Image.w / 2, user.Image.y + user.Image.h / 2, true);
+                
+			}
         }
         if (!enCours) break;
 
@@ -141,9 +150,19 @@ int main(int, char**) {
 		blueFiltre.deplacer(delta);
 		sand.deplacer(delta);
 
-		user.move(-dx, -dy, delta, bullets);
-		enn.move(1, 1, delta, bullets);
-
+		user.move(-dx, -dy, delta);
+		enn.move(1, 1, delta);
+        for (auto Bull = B.begin(); Bull != B.end();) {
+			Bull->move(1, 0, delta);
+            std::cout << Bull->Image.x << std::endl;
+			if (Bull->Image.x > HWindth ) {
+				Bull = B.erase(Bull);
+			}
+            else {
+                ++Bull;
+            }
+        }
+        std::cout << std::endl << std::endl << std::endl << std::endl << std::endl << std::endl << std::endl;
 		SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
         SDL_RenderClear(rendu);
         SDL_RenderTexture(rendu, imageSun, nullptr, &Sun.image);
@@ -168,10 +187,9 @@ int main(int, char**) {
         SDL_RenderTexture(rendu, imageBlueFiltre, nullptr, &blueFiltre.image2);
         SDL_RenderTexture(rendu, imageSand, nullptr, &sand.image);
         SDL_RenderTexture(rendu, imageSand, nullptr, &sand.image2);
-		SDL_SetRenderDrawColor(rendu, 255, 0, 0, 255);
-        for(int i = 0; i < bullets.size(); i++)
-		{
-			SDL_RenderFillRect(rendu, &bullets[i].Image);
+		SDL_SetRenderDrawColor(rendu, rand() % 256, rand() % 256, rand() % 256, 255);
+		for (int i = 0; i < B.size(); ++i) {
+			SDL_RenderFillRect(rendu, &B[i].Image);
 		}
 		SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
 		SDL_RenderFillRect(rendu, &enn.Image);

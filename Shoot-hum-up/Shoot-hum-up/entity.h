@@ -1,7 +1,8 @@
 #pragma once
 #include <cmath>
-#include "bullet.h"
 #include <iostream>
+#include "game.hpp"
+#include <vector>
 #include <SDL3/SDL.h>
 #include "SDL3_image/SDL_image.h"
 class entity
@@ -13,23 +14,19 @@ public:
 	//Declaration des variables
 	int life = 1;
 	SDL_FRect Image = { 1, 1, 10, 10 };
-	bool fire = false;
+	bool canFire = false;
 	int loadFire = 0;
 	float vitesse = 1.0f;
 	SDL_Texture* sprite = nullptr;
 
+	
+
 
 	//Declaration des fonctions
-	virtual void fire(std::vector<bullet>& Balls) {
-		if (loadFire >= 6) {
-			loadFire = 0;
-			Balls.emplace_back(entity::Image.x - 8, entity::Image.y + entity::Image.h / 2);
-		}
-		else {
-			loadFire++;
-		}
-	};
 
+	virtual void fire(float x, float y) {
+		std::cout << "Entity fired!  :" << x << ", " << y << std::endl;
+	}
 
 
 	virtual void move(float dx, float dy, float delta){
