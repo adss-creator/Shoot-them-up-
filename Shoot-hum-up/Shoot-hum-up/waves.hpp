@@ -15,6 +15,7 @@ struct Spawn
     float vitesse;
     float largeurEnnemi;
     float hauteurEnnemi;
+	float delay;
 };
 
 std::vector<Spawn> chargerVagues(const std::string& nomFichier);

@@ -24,7 +24,8 @@ std::vector<Spawn> chargerVagues(const std::string& nomFichier)
 			>> spawn.y
 			>> spawn.vitesse
 			>> spawn.largeurEnnemi
-			>> spawn.hauteurEnnemi)
+			>> spawn.hauteurEnnemi
+			>> spawn.delay)
 		{
 			vagues.push_back(spawn);
 		}
