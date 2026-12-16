@@ -12,6 +12,12 @@
 #include <vector>
 #include "waves.hpp"
 
+enum class EtatJeu {
+    MENU,
+    JEU,
+    PAUSE,
+    GAME_OVER
+};
 
 int main(int, char**) {
 	Materiau ciel;
@@ -53,7 +59,8 @@ int main(int, char**) {
     SDL_Texture* imageEnnemiType1 = chargerImage(rendu, "poisson-protection.png");
     SDL_Texture* imageEnnemiType2 = chargerImage(rendu, "blopfish.png");
     SDL_Texture* imageEnnemiType3 = chargerImage(rendu, "poisson-lanthern.png");
-    if (!imageCiel || !imageMer || !imageSable || !imagePlayer || !imageEnnemiType2 || !imageEnnemiType1 || !imageEnnemiType3) {
+    SDL_Texture* imageMenu = chargerImage(rendu, "menu.png");
+    if (!imageCiel || !imageMer || !imageSable || !imagePlayer || !imageEnnemiType2 || !imageEnnemiType1 || !imageEnnemiType3 || !imageMenu) {
         SDL_DestroyRenderer(rendu);
         SDL_DestroyWindow(fenetre);
         SDL_Quit();
@@ -76,12 +83,14 @@ int main(int, char**) {
     float temps = 0.0f;
     float prochainSpawn = 0.0f;
 
+	EtatJeu etat = EtatJeu::MENU;
  
     bool enCours = true;
     while (enCours) {
         int vagueActuelle = 1;
         SDL_Event evenement;
         while (SDL_PollEvent(&evenement)) {
+			etat = EtatJeu::MENU;
             if (evenement.type == SDL_EVENT_QUIT || evenement.key.scancode == SDL_SCANCODE_ESCAPE) {
                 enCours = false;
             }
@@ -90,6 +99,14 @@ int main(int, char**) {
                 std::cout << "Position du Background 1 : (" << ciel.image.x << ", " << ciel.image.y << ")" << std::endl;
                 std::cout << "Position du Background 2 : (" << mer.image.x << ", " << mer.image.y << ")" << std::endl << std::endl << std::endl << std::endl;
             }
+			if (evenement.key.scancode == SDL_SCANCODE_P) {
+				if (etat == EtatJeu::JEU) {
+					etat = EtatJeu::PAUSE;
+				}
+				else if (etat == EtatJeu::PAUSE) {
+					etat = EtatJeu::JEU;
+				}
+			}
         }
         if (!enCours) break;
 
@@ -97,6 +114,31 @@ int main(int, char**) {
         const float delta = (maintenant - precedent) / 1e9f;
         precedent = maintenant;
         const bool* touches = SDL_GetKeyboardState(nullptr);
+		if (etat == EtatJeu::MENU) {
+			SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
+			SDL_RenderClear(rendu);
+
+			SDL_FRect boutonRappel{ 0, 0, 1920, 1080 };
+
+			SDL_RenderTexture(rendu, imageMenu, nullptr, &boutonRappel);
+			SDL_RenderPresent(rendu);
+
+            continue;
+		}
+		if (etat == EtatJeu::MENU && touches[SDL_SCANCODE_RETURN]) {
+			etat = EtatJeu::JEU;
+		}
+		else if (etat == EtatJeu::JEU) {
+			// Code du jeu ici
+		}
+		else if (etat == EtatJeu::PAUSE) {
+        /*
+            SDL_Texture* imageBalises = chargerImage(rendu, "balises.png");*/
+		}
+		else if (etat == EtatJeu::GAME_OVER) {
+          /*
+            SDL_Texture* imageBalises = chargerImage(rendu, "balises.png");*/
+		}
         if (prochain < vagues.size())
         {
             int numeroVague = vagues[prochain].vague;
@@ -125,10 +167,10 @@ int main(int, char**) {
 					prochainSpawn = spawn.delay;
                 }
             }
-			else if (ennemis.empty() && numeroVague > vagueActuelle)
+			/*else if (ennemis.empty() && numeroVague > vagueActuelle)
 			{
 				vagueActuelle++;
-			}
+			}*/
         }
         float dx = touches[SDL_SCANCODE_LEFT] - touches[SDL_SCANCODE_RIGHT];
 		float dy = touches[SDL_SCANCODE_UP] - touches[SDL_SCANCODE_DOWN];
@@ -199,6 +241,7 @@ int main(int, char**) {
     SDL_DestroyTexture(imageEnnemiType1);
     SDL_DestroyTexture(imageEnnemiType2);
     SDL_DestroyTexture(imageEnnemiType3);
+    SDL_DestroyTexture(imageMenu);
     SDL_DestroyRenderer(rendu);
     SDL_DestroyWindow(fenetre);
     SDL_Quit();
