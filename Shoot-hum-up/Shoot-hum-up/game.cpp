@@ -361,10 +361,10 @@ int main(int, char**) {
             SDL_RenderTexture(rendu, texture, nullptr, &ennemi.Image);
         }
 
-        SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
+        SDL_SetRenderDrawColor(rendu, 255, 0, 0, 255);
         std::string interface = "Points: " + std::to_string(user.points) +
             "    Vie: " + std::to_string(user.life);
-        SDL_RenderDebugText(rendu, 10.0f, 10.0f, interface.c_str());
+        SDL_RenderDebugText(rendu, 20.0f, 20.0f, interface.c_str());
 
         if (interVague)
         {
@@ -376,7 +376,7 @@ int main(int, char**) {
 
         if (user.life <= 0) {
             SDL_FRect loses = { 0.0f, 0.0f, 800.0f, 460.0f };
-            SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
+            SDL_SetRenderDrawColor(rendu, 255, 0, 0, 255);
             SDL_RenderClear(rendu);
             SDL_RenderTexture(rendu, lose, nullptr, &loses);
             SDL_RenderPresent(rendu);
