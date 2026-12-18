@@ -42,7 +42,7 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
@@ -178,13 +178,19 @@ copy /Y "C:\Dev\SDL3\lib\x64\SDL3.dll" "$(TargetDir)SDL3.dll"</Command>
     <Text Include="waves.txt" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\blopfish.png" />
-    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\ciel.png" />
-    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\mer.png" />
-    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\player.png" />
-    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\poisson-lanthern.png" />
-    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\poisson-protection.png" />
-    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\sable.png" />
+    <Image Include="assets\sprite\blue filtre.png" />
+    <Image Include="assets\sprite\cloud.png" />
+    <Image Include="assets\sprite\crevet.png" />
+    <Image Include="assets\sprite\dune long.png" />
+    <Image Include="assets\sprite\dune.png" />
+    <Image Include="assets\sprite\island.png" />
+    <Image Include="assets\sprite\light water3.png" />
+    <Image Include="assets\sprite\sable 1.png" />
+    <Image Include="assets\sprite\sun.png" />
+    <Image Include="assets\sprite\wave.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="assets\sprite\paf sa fait des choloca.xcf" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

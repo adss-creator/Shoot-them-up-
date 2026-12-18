@@ -5,10 +5,3 @@
 #include <iostream>
 #include "affichage.hpp"
 
-struct Zone {
-    double x, y, largeur, hauteur;
-};
-
-struct Jeu {
-    static constexpr Zone zone{ 20, 140, 220, 320 };
-};

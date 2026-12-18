@@ -1,24 +1,36 @@
 #pragma once
 #include <cmath>
 #include <iostream>
+#include "game.hpp"
+#include <vector>
 #include <SDL3/SDL.h>
 #include "SDL3_image/SDL_image.h"
 class entity
 {
 public:
 
-	entity(float x, float y, float w, float h, float vitesse) : Image{ x, y, w, h }, vitesse{ vitesse } {}
+	entity(float x, float y, float w, float h, float vitesse, int life) : Image{ x, y, w, h }, vitesse{ vitesse }, life{ life } {}
 
 	//Declaration des variables
 	int life = 1;
 	SDL_FRect Image = { 1, 1, 10, 10 };
-	bool fire = false;
+	bool canFire = false;
+	int loadFire = 0;
 	float vitesse = 1.0f;
 	SDL_Texture* sprite = nullptr;
 
+	
+
 
 	//Declaration des fonctions
-	virtual void move(float dx, float dy, float delta){ 
+
+	virtual void hit(SDL_FRect* bullet) {
+
+		--life;
+	}
+
+
+	virtual void move(float dx, float dy, float delta){
 		const float longueur = std::sqrt(dx * dx + dy * dy);
 		if (longueur == 0.0f)
 		{

@@ -56,10 +56,10 @@
     <ClInclude Include="entity.h">
       <Filter>Fichiers d%27en-tête</Filter>
     </ClInclude>
-    <ClInclude Include="bullet.h">
+    <ClInclude Include="materiaux.hpp">
       <Filter>Fichiers d%27en-tête</Filter>
     </ClInclude>
-    <ClInclude Include="materiaux.hpp">
+    <ClInclude Include="bullet.h">
       <Filter>Fichiers d%27en-tête</Filter>
     </ClInclude>
     <ClInclude Include="waves.hpp">
@@ -70,26 +70,40 @@
     <Text Include="waves.txt" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\blopfish.png">
+    <Image Include="assets\sprite\blue filtre.png">
       <Filter>Fichiers de ressources</Filter>
     </Image>
-    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\ciel.png">
+    <Image Include="assets\sprite\cloud.png">
       <Filter>Fichiers de ressources</Filter>
     </Image>
-    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\mer.png">
+    <Image Include="assets\sprite\crevet.png">
       <Filter>Fichiers de ressources</Filter>
     </Image>
-    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\player.png">
+    <Image Include="assets\sprite\dune long.png">
       <Filter>Fichiers de ressources</Filter>
     </Image>
-    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\poisson-lanthern.png">
+    <Image Include="assets\sprite\dune.png">
       <Filter>Fichiers de ressources</Filter>
     </Image>
-    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\poisson-protection.png">
+    <Image Include="assets\sprite\island.png">
       <Filter>Fichiers de ressources</Filter>
     </Image>
-    <Image Include="..\..\..\..\..\source\repos\Shoot-them-up-\Shoot-hum-up\Shoot-hum-up\assets\sable.png">
+    <Image Include="assets\sprite\light water3.png">
       <Filter>Fichiers de ressources</Filter>
     </Image>
+    <Image Include="assets\sprite\sable 1.png">
+      <Filter>Fichiers de ressources</Filter>
+    </Image>
+    <Image Include="assets\sprite\sun.png">
+      <Filter>Fichiers de ressources</Filter>
+    </Image>
+    <Image Include="assets\sprite\wave.png">
+      <Filter>Fichiers de ressources</Filter>
+    </Image>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="assets\sprite\paf sa fait des choloca.xcf">
+      <Filter>Fichiers de ressources</Filter>
+    </None>
   </ItemGroup>
 </Project>
