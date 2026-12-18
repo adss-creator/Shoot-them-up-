@@ -116,7 +116,7 @@ int main(int, char**) {
    
     Uint64 precedent = SDL_GetTicksNS();
 
-    player user(1,1);
+    player user(400,250);
     boss boss(15000, 100, 3);
     
 
