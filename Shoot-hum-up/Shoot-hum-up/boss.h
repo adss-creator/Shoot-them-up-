@@ -49,6 +49,7 @@ private:
 
     int fireload = 0;
     float phaseTimer = 0.0f;
+    float tirTimer = 0.0f;
     PhaseBoss phase = PhaseBoss::Tir;
 
     void moveBoss(float delta, std::vector<bullet>& balles)
@@ -58,9 +59,11 @@ private:
         switch (phase)
         {
         case PhaseBoss::Tir:
-            if (phaseTimer >= 0.25f)
+            tirTimer += delta;
+
+            if (tirTimer >= 1.0f)
             {
-                phaseTimer = 0.0f;
+                tirTimer = 0.0f;
 
                 balles.emplace_back(
                     Image.x - 10.0f,
@@ -73,7 +76,9 @@ private:
             {
                 phase = PhaseBoss::CourseHaut;
                 phaseTimer = 0.0f;
-                Image.x = 800.0f;
+                tirTimer = 0.0f;
+
+                Image.x = 800.0f - Image.w;
                 Image.y = 80.0f;
             }
             break;
@@ -85,7 +90,7 @@ private:
             {
                 phase = PhaseBoss::CourseBas;
                 Image.x = 800.0f;
-                Image.y = 350.0f;
+                Image.y = 260.0f;
             }
             break;
 
@@ -96,6 +101,7 @@ private:
             {
                 phase = PhaseBoss::Tir;
                 phaseTimer = 0.0f;
+                tirTimer = 0.0f;
 
                 Image.x = 650.0f;
                 Image.y = 200.0f;

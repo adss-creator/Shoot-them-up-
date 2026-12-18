@@ -9,15 +9,15 @@ public:
 	ennemy(float x, float y, int type) : entity(x, y, 30, 30, 1.0f,2), type(type){}
 	bool Down = true;
 	bool AToucherGauche = false;
-	int fireload = 0;
+	float tirTimer = 0.0f;
 	int type = 1;
 
 	void move(float dx, float dy, float delta, std::vector<bullet>& a){
 		float px = Image.x;
 		float py = Image.y;
-		fireload++;
-		if (fireload >= 100) {
-			fireload = 0;
+		tirTimer += delta;
+		if (tirTimer >= 2.0f) {
+			tirTimer = 0.0f;
 			a.emplace_back(Image.x + Image.w - 50, Image.y + Image.h / 2, false);
 		};
 		
