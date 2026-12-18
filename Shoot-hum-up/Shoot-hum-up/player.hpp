@@ -25,7 +25,7 @@ public:
 		px += dx / longueur * entity::vitesse * delta * 200;
 		py += dy / longueur * entity::vitesse * delta * 200;
 		if (px < 0) px = 0;
-		if (py < 140) py = 140;
+		if (py < 40) py = 40;
 		if (px > 800 - Image.w) px = 800 - Image.w;
 		if (py > 460 - Image.h) py = 460 - Image.h;
 		Image.x = px;
