@@ -1,18 +1,29 @@
 #pragma once
 #include "game.hpp"
+#include "bullet.h"
+#include <vector>
 #include "entity.h"
 class ennemy : public entity
 {
 public:
-	ennemy(float x, float y) : entity(x, y, 30, 30, 1.0f) {}
+	ennemy(float x, float y) : entity(x, y, 30, 30, 1.0f,2) {}
 	bool Down = true;
 	bool AToucherGauche = false;
+	int fireload = 0;
 
-
-	void move(float dx, float dy, float delta) override {
+	void move(float dx, float dy, float delta, std::vector<bullet>& a){
 		float px = Image.x;
 		float py = Image.y;
-		//fire(Image.x + Image.w / 2, Image.y + Image.h / 2);
+		fireload++;
+		if (fireload >= 100) {
+			fireload = 0;
+			a.emplace_back(Image.x + Image.w - 50, Image.y + Image.h / 2, false);
+		};
+		
+		if (life <= 0)
+		{
+			return;
+		}
 		if (AToucherGauche)
 		{
 			px += -1.0f / 1.0f * ennemy::vitesse * delta * 100;
@@ -37,7 +48,7 @@ public:
 				py += -1.0f / 1.0f * ennemy::vitesse * delta * 100;
 			}
 		}
-		if (py >= 1050)
+		if (py >= 450)
 		{
 			ennemy::Down = true;
 		}
@@ -45,11 +56,11 @@ public:
 		{
 			ennemy::Down = false;
 		}
-		if (px >= 1900)
+		if (px >= 750)
 		{
 			ennemy::AToucherGauche = true;
 		}
-		else if (px <= 230)
+		else if (px <= 60)
 		{
 			ennemy::AToucherGauche = false;
 		}

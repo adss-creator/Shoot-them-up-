@@ -7,8 +7,8 @@ public:
     float vitesse = 200.0f;
     float coef = 1.0f;
 
-    SDL_FRect image{ 0, 0, HWindth, WWindth };
-    SDL_FRect image2{ HWindth, 0, HWindth, WWindth };
+    SDL_FRect image{ 0, 0, 800, 460 };
+    SDL_FRect image2{ 800, 0, 800, 460 };
 
     void deplacer(float delta)
     {

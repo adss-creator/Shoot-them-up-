@@ -9,7 +9,7 @@ class entity
 {
 public:
 
-	entity(float x, float y, float w, float h, float vitesse) : Image{ x, y, w, h }, vitesse{ vitesse } {}
+	entity(float x, float y, float w, float h, float vitesse, int life) : Image{ x, y, w, h }, vitesse{ vitesse }, life{ life } {}
 
 	//Declaration des variables
 	int life = 1;
@@ -24,8 +24,9 @@ public:
 
 	//Declaration des fonctions
 
-	virtual void fire(float x, float y) {
-		std::cout << "Entity fired!  :" << x << ", " << y << std::endl;
+	virtual void hit(SDL_FRect* bullet) {
+
+		--life;
 	}
 
 

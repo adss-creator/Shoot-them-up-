@@ -32,8 +32,8 @@ int main(int, char**) {
 	Materiau dune1;
 	dune1.vitesse = 30.0f;
 	dune1.coef = 1.0f;
-	dune1.image = { 0, 0, HWindth * 4, WWindth };
-	dune1.image2 = { HWindth * 4, 0, HWindth * 4, WWindth };
+	dune1.image = { 0, 0, 800 * 4, 460 };
+	dune1.image2 = { 800 * 4, 0, 800 * 4, 460 };
 	Materiau dune2;
 	dune2.vitesse = 40.0f;
 	dune2.coef = 1.0f;
@@ -57,14 +57,16 @@ int main(int, char**) {
 
 
 	std::vector<bullet> B;
+    std::vector<bullet> Bn;
+    std::vector<ennemy> E;
 
-
+//Erreur
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         SDL_Log("Initialisation : %s", SDL_GetError());
         return 1;
     }
 
-    SDL_Window* fenetre = SDL_CreateWindow("Parallaxe", HWindth, WWindth, 0);
+    SDL_Window* fenetre = SDL_CreateWindow("Parallaxe", 800, 460, 0);
 
     SDL_Renderer* rendu = SDL_CreateRenderer(fenetre, nullptr);
 
@@ -108,7 +110,7 @@ int main(int, char**) {
    
     Uint64 precedent = SDL_GetTicksNS();
 
-    player user(1, 1);
+    player user(1,1);
 	ennemy enn(400, 200);
 
 
@@ -119,10 +121,11 @@ int main(int, char**) {
             if (evenement.type == SDL_EVENT_QUIT || evenement.key.scancode == SDL_SCANCODE_ESCAPE) {
                 enCours = false;
             }
-			if (evenement.type == SDL_EVENT_KEY_DOWN && evenement.key.scancode == SDL_SCANCODE_F || evenement.key.scancode == SDL_SCANCODE_G) {
-				user.fire(user.Image.x + user.Image.w / 2, user.Image.y + user.Image.h / 2);
-				B.emplace_back(user.Image.x + user.Image.w / 2, user.Image.y + user.Image.h / 2, true);
-                
+			if (evenement.type == SDL_EVENT_KEY_DOWN && evenement.key.scancode == SDL_SCANCODE_F || evenement.type == SDL_EVENT_KEY_DOWN && evenement.key.scancode == SDL_SCANCODE_G) {
+				B.emplace_back(user.Image.x + user.Image.w + 15, user.Image.y + user.Image.h / 2, true); 
+			}
+			if (evenement.type == SDL_EVENT_KEY_DOWN && evenement.key.scancode == SDL_SCANCODE_H) {
+				E.emplace_back(300 + rand() % 800, rand() % 400);
 			}
         }
         if (!enCours) break;
@@ -151,19 +154,49 @@ int main(int, char**) {
 		sand.deplacer(delta);
 
 		user.move(-dx, -dy, delta);
-		enn.move(1, 1, delta);
+		
+
+        for (int y = 0; y < E.size(); ++y) {
+            if (E[y].life > 0) {
+                E[y].move(1, 0, delta,Bn);
+                std::cout << E[y].Image.x << std::endl;
+                for (int i = 0; i < B.size(); ++i) {
+                    if (E[y].Image.x > 800 || SDL_HasRectIntersectionFloat(&B[i].Image, &E[y].Image)) {
+                        E[y].life -= 1;
+                    }
+                }
+            }
+        }
+
+        for (auto Bull = Bn.begin(); Bull != Bn.end();) {
+            Bull->move(1, 0, delta);
+            std::cout << Bull->Image.x << std::endl;
+            if (Bull->Image.x > 800 || SDL_HasRectIntersectionFloat(&user.Image, &Bn[Bull - Bn.begin()].Image)) {
+                user.life += 1;
+                Bull = Bn.erase(Bull);
+            }
+            else if (Bull->Image.x < 0) {
+                Bull = Bn.erase(Bull);
+            }
+            else {
+                ++Bull;
+            }
+        }
+
+
         for (auto Bull = B.begin(); Bull != B.end();) {
 			Bull->move(1, 0, delta);
             std::cout << Bull->Image.x << std::endl;
-			if (Bull->Image.x > HWindth ) {
+			if (Bull->Image.x > 800 || SDL_HasRectIntersectionFloat(&user.Image, &B[Bull - B.begin()].Image)) {
+				user.life -= 1;
 				Bull = B.erase(Bull);
 			}
             else {
                 ++Bull;
             }
         }
-        std::cout << std::endl << std::endl << std::endl << std::endl << std::endl << std::endl << std::endl;
-		SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
+        
+        SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
         SDL_RenderClear(rendu);
         SDL_RenderTexture(rendu, imageSun, nullptr, &Sun.image);
         SDL_RenderTexture(rendu, imageCloud, nullptr, &cloud.image);
@@ -187,13 +220,24 @@ int main(int, char**) {
         SDL_RenderTexture(rendu, imageBlueFiltre, nullptr, &blueFiltre.image2);
         SDL_RenderTexture(rendu, imageSand, nullptr, &sand.image);
         SDL_RenderTexture(rendu, imageSand, nullptr, &sand.image2);
-		SDL_SetRenderDrawColor(rendu, rand() % 256, rand() % 256, rand() % 256, 255);
+		SDL_SetRenderDrawColor(rendu, 255, 0, 0, 255);
 		for (int i = 0; i < B.size(); ++i) {
 			SDL_RenderFillRect(rendu, &B[i].Image);
 		}
+        for (int i = 0; i < Bn.size(); ++i) {
+            SDL_RenderFillRect(rendu, &Bn[i].Image);
+        }
 		SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
-		SDL_RenderFillRect(rendu, &enn.Image);
+        for (int i = 0; i < E.size(); ++i) {
+            if (E[i].life > 0) {
+                SDL_RenderFillRect(rendu, &E[i].Image);
+            }
+        }
         SDL_RenderPresent(rendu);
+
+		if (user.life <= 0) {
+			enCours = false;
+		}
     }
 
     SDL_DestroyTexture(imageSun);
