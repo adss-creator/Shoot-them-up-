@@ -6,7 +6,8 @@
 class ennemy : public entity
 {
 public:
-	ennemy(float x, float y) : entity(x, y, 30, 30, 1.0f,2) {}
+	int type = 1;
+	ennemy(float x, float y, int enemyType) : entity(x, y, 30, 30, 5.0f), type(enemyType) {}
 	bool Down = true;
 	bool AToucherGauche = false;
 	int fireload = 0;

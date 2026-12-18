@@ -38,3 +38,10 @@ auto boucler = [](SDL_FRect& gauche, SDL_FRect& centre, SDL_FRect& droite) {
 };
 
 
+void Menu(SDL_Renderer* rendu, SDL_Texture* image, SDL_Texture* imageBalises)
+{
+	SDL_RenderClear(rendu);
+	SDL_RenderTexture(rendu, image, nullptr, nullptr);
+	SDL_RenderTexture(rendu, imageBalises, nullptr, &boutonRappel);
+	SDL_RenderPresent(rendu);
+}

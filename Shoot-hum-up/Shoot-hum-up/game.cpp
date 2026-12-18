@@ -1,20 +1,28 @@
-#include "game.hpp"
 #include <SDL3/SDL_main.h>
 #include <algorithm>
 #include <vector>
 #include "SDL3_image/SDL_image.h"
 #include <string>
 #include <cmath>
+#include "game.hpp"
 #include <iostream>
 #include "player.hpp"
 #include "affichage.hpp"
 #include "materiaux.hpp"
 #include "enemy.h"
+#include <vector>
+#include "waves.hpp"
 #include "waves.txt"
 #include "bullet.h"
 
 
 
+enum class EtatJeu {
+    MENU,
+    JEU,
+    PAUSE,
+    GAME_OVER
+};
 
 int main(int, char**) {
 	Materiau Sun;
@@ -113,14 +121,35 @@ int main(int, char**) {
     player user(1,1);
 	ennemy enn(400, 200);
 
+    std::vector<Spawn> vagues = chargerVagues("waves.txt");
+    std::vector<ennemy> ennemis;
+    size_t prochain = 0;
+    float temps = 0.0f;
+    float prochainSpawn = 0.0f;
 
+	EtatJeu etat = EtatJeu::MENU;
+ 
     bool enCours = true;
     while (enCours) {
+        int vagueActuelle = 1;
         SDL_Event evenement;
         while (SDL_PollEvent(&evenement)) {
+			etat = EtatJeu::MENU;
             if (evenement.type == SDL_EVENT_QUIT || evenement.key.scancode == SDL_SCANCODE_ESCAPE) {
                 enCours = false;
             }
+            if (evenement.type == SDL_EVENT_KEY_DOWN && evenement.key.scancode == SDL_SCANCODE_SPACE) {
+                std::cout << "Position du joueur : (" << user.Image.x << ", " << user.Image.y << ")" << std::endl;
+                std::cout << "Position du Background 1 : (" << ciel.image.x << ", " << ciel.image.y << ")" << std::endl;
+                std::cout << "Position du Background 2 : (" << mer.image.x << ", " << mer.image.y << ")" << std::endl << std::endl << std::endl << std::endl;
+            }
+			if (evenement.key.scancode == SDL_SCANCODE_P) {
+				if (etat == EtatJeu::JEU) {
+					etat = EtatJeu::PAUSE;
+				}
+				else if (etat == EtatJeu::PAUSE) {
+					etat = EtatJeu::JEU;
+				}
 			if (evenement.type == SDL_EVENT_KEY_DOWN && evenement.key.scancode == SDL_SCANCODE_F || evenement.type == SDL_EVENT_KEY_DOWN && evenement.key.scancode == SDL_SCANCODE_G) {
 				B.emplace_back(user.Image.x + user.Image.w + 15, user.Image.y + user.Image.h / 2, true); 
 			}
@@ -134,6 +163,64 @@ int main(int, char**) {
         const float delta = (maintenant - precedent) / 1e9f;
         precedent = maintenant;
         const bool* touches = SDL_GetKeyboardState(nullptr);
+		if (etat == EtatJeu::MENU) {
+			SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
+			SDL_RenderClear(rendu);
+
+			SDL_FRect boutonRappel{ 0, 0, 1920, 1080 };
+
+			SDL_RenderTexture(rendu, imageMenu, nullptr, &boutonRappel);
+			SDL_RenderPresent(rendu);
+
+            continue;
+		}
+		if (etat == EtatJeu::MENU && touches[SDL_SCANCODE_RETURN]) {
+			etat = EtatJeu::JEU;
+		}
+		else if (etat == EtatJeu::JEU) {
+			// Code du jeu ici
+		}
+		else if (etat == EtatJeu::PAUSE) {
+        /*
+            SDL_Texture* imageBalises = chargerImage(rendu, "balises.png");*/
+		}
+		else if (etat == EtatJeu::GAME_OVER) {
+          /*
+            SDL_Texture* imageBalises = chargerImage(rendu, "balises.png");*/
+		}
+        if (prochain < vagues.size())
+        {
+            int numeroVague = vagues[prochain].vague;
+
+            if (numeroVague == vagueActuelle)
+            {
+                temps += delta;
+
+                if (prochain < vagues.size() &&
+                    temps >= prochainSpawn)
+                {
+                    const Spawn& spawn = vagues[prochain];
+
+                    ennemis.emplace_back(
+                        spawn.x,
+                        spawn.y,
+                        spawn.type
+                    );
+
+                    ennemis.back().vitesse = spawn.vitesse;
+                    ennemis.back().Image.w = spawn.largeurEnnemi;
+                    ennemis.back().Image.h = spawn.hauteurEnnemi;
+
+                    prochain++;
+
+					prochainSpawn = spawn.delay;
+                }
+            }
+			/*else if (ennemis.empty() && numeroVague > vagueActuelle)
+			{
+				vagueActuelle++;
+			}*/
+        }
         float dx = touches[SDL_SCANCODE_LEFT] - touches[SDL_SCANCODE_RIGHT];
 		float dy = touches[SDL_SCANCODE_UP] - touches[SDL_SCANCODE_DOWN];
         const float longueur = std::sqrt(dx * dx);
@@ -141,6 +228,31 @@ int main(int, char**) {
         {
             return 1;
         }
+       
+        for (ennemy& ennemi : ennemis)
+        {
+            ennemi.move(1, 1, delta);
+            SDL_Texture* texture = imageEnnemiType1;
+
+            if (ennemi.type == 2)
+            {
+                texture = imageEnnemiType2;
+            }
+            else if (ennemi.type == 3)
+            {
+                texture = imageEnnemiType3;
+            }
+
+            SDL_RenderTexture(rendu, texture, nullptr, &ennemi.Image);
+
+        }
+
+
+		ciel.deplacer(delta);
+		mer.deplacer(delta);
+		sable.deplacer(delta);
+		user.move(-dx, -dy, delta);
+        
 		
 		cloud.deplacer(delta);
 		island.deplacer(delta);
@@ -216,6 +328,24 @@ int main(int, char**) {
         SDL_RenderTexture(rendu, imageLight, nullptr, &light.image);
         SDL_RenderTexture(rendu, imageLight, nullptr, &light.image2);
         SDL_RenderTexture(rendu, imagePlayer, nullptr, &user.Image);
+        for (ennemy& ennemi : ennemis)
+        {
+            SDL_Texture* texture = imageEnnemiType1;
+
+            if (ennemi.type == 2)
+            {
+                texture = imageEnnemiType2;
+            }
+            else if (ennemi.type == 3)
+            {
+                texture = imageEnnemiType3;
+            }
+
+            SDL_RenderTexture(rendu, texture, nullptr, &ennemi.Image);
+        }
+        SDL_RenderPresent(rendu);
+		SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
+       
         SDL_RenderTexture(rendu, imageBlueFiltre, nullptr, &blueFiltre.image);
         SDL_RenderTexture(rendu, imageBlueFiltre, nullptr, &blueFiltre.image2);
         SDL_RenderTexture(rendu, imageSand, nullptr, &sand.image);
@@ -250,6 +380,10 @@ int main(int, char**) {
     SDL_DestroyTexture(imageLightBack2);
     SDL_DestroyTexture(imageLight);
     SDL_DestroyTexture(imagePlayer);
+    SDL_DestroyTexture(imageEnnemiType1);
+    SDL_DestroyTexture(imageEnnemiType2);
+    SDL_DestroyTexture(imageEnnemiType3);
+    SDL_DestroyTexture(imageMenu);
     SDL_DestroyTexture(imageBlueFiltre);
     SDL_DestroyTexture(imageSand);
     SDL_DestroyRenderer(rendu);
